@@ -1,0 +1,32 @@
+---
+import "../styles/globals.css";
+import TopAppBar from "../components/TopAppBar.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Science Orbit | Discover the Future",
+  description = "Science Orbit Digital Hub",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body class="bg-background text-secondary font-body">
+    <div class="min-h-screen">
+      <TopAppBar />
+      <slot />
+    </div>
+  </body>
+</html>

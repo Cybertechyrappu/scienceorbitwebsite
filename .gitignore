@@ -1,0 +1,6 @@
+node_modules
+.agents
+.env
+web-app/.env
+web-app/dist
+web-app/.astro

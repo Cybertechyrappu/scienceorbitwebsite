@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* Premium Palette: Snow Base, Indigo Primary, Orange Accent */
+  --color-background: #F8FAFC; /* Snow Base */
+  --color-surface: #FFFFFF;
+  --color-surface-dim: #F1F5F9;
+  
+  --color-primary: #4F46E5; /* Indigo-600 */
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EEF2FF;
+  --color-on-primary-container: #3730A3;
+
+  --color-secondary: #0F172A; /* Slate-900 (Professional depth) */
+  --color-on-secondary: #FFFFFF;
+  
+  --color-accent: #F97316; /* Orange-500 */
+  --color-on-accent: #FFFFFF;
+  --color-accent-container: #FFF7ED;
+  --color-on-accent-container: #9A3412;
+
+  --color-border: #E2E8F0;
+  --color-outline: #94A3B8;
+  
+  --color-success: #10B981;
+  --color-error: #EF4444;
+
+  /* Typography */
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Shadows */
+  --shadow-premium: 0 10px 40px -10px rgba(79, 70, 229, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+  --shadow-hover: 0 20px 50px -12px rgba(79, 70, 229, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+
+  /* Animations */
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 2s linear infinite;
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    border-color: var(--color-border);
+  }
+  
+  html { 
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-secondary);
+    font-family: var(--font-body);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-headline);
+    font-weight: 700;
+  }
+
+  /* Custom Utilities */
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .premium-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--shadow-premium);
+  }
+
+  .premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--color-primary);
+  }
+
+  .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+    filter: brightness(1.1);
+  }
+
+  /* Material Symbols Configuration */
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+
+  .material-symbols-outlined.fill {
+    font-variation-settings: 'FILL' 1;
+  }
+
+  /* ────────────────────────────────────────────
+     ANIMATION UTILS
+  ──────────────────────────────────────────── */
+  
+  .particle {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(1.5px);
+    pointer-events: none;
+    opacity: 0;
+    animation: particle-rise 0s ease-out infinite;
+  }
+
+  @keyframes particle-rise {
+    0% {
+      transform: translateY(0) scale(0.6);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.6;
+    }
+    100% {
+      transform: translateY(-80vh) scale(1.4);
+      opacity: 0;
+    }
+  }
+
+  .animate-marquee {
+    animation: marquee-scroll 45s linear infinite;
+  }
+
+  @keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .bg-mesh {
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.03) 0, transparent 50%), 
+      radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.02) 0, transparent 50%), 
+      radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.03) 0, transparent 50%), 
+      radial-gradient(at 0% 100%, rgba(249, 115, 22, 0.02) 0, transparent 50%);
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(del *)",
+      "Bash(dir *)",
+      "Bash(npm uninstall *)",
+      "Bash(rmdir *)",
+      "Bash(npm install *)",
+      "Bash(sleep *)",
+      "Bash(jobs *)",
+      "Bash(curl *)",
+      "Bash(git remote *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git config *)"
+    ]
+  },
+  "$version": 3
+}

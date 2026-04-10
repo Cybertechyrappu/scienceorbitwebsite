@@ -1,0 +1,260 @@
+---
+const pathname = Astro.url.pathname;
+
+const links = [
+    { href: "/", label: "News" },
+    { href: "/", label: "Researches" },
+    { href: "/", label: "Articles" },
+    { href: "/", label: "Campuses" },
+    { href: "/", label: "Achievements" },
+    { href: "/", label: "Announcements" },
+];
+---
+
+<header class="sticky top-0 z-40 glass border-b border-white/40 shadow-sm">
+    <div
+        class="flex justify-between items-center w-full px-6 md:px-10 py-3 max-w-screen-2xl mx-auto"
+    >
+        {/* Left: Hamburger (mobile) + Logo */}
+        <div class="flex items-center gap-3">
+            <button
+                id="menu-toggle"
+                class="lg:hidden p-2 text-slate-600 hover:text-primary rounded-full transition-all cursor-pointer"
+            >
+                <span
+                    class="material-symbols-outlined text-[26px]"
+                    id="menu-icon">menu</span
+                >
+            </button>
+
+            <a href="/" class="flex items-center gap-3 group">
+                <img
+                    src="/images/logo.png"
+                    alt="Science Orbit"
+                    class="h-8 w-auto"
+                />
+                <span
+                    class="font-headline font-bold text-lg text-primary group-hover:text-primary/80 transition-colors"
+                    >Science Orbit</span
+                >
+            </a>
+        </div>
+
+        {/* Navigation Links - Desktop Only */}
+        <nav class="hidden lg:flex items-center gap-6">
+            {
+                links.map((link) => {
+                    const isActive =
+                        pathname === link.href ||
+                        (pathname.startsWith(link.href) && link.href !== "/");
+                    return (
+                        <a
+                            class={`relative py-2 text-sm font-medium transition-all duration-300 ${isActive ? "text-primary" : "text-slate-600 hover:text-primary"}`}
+                            href={link.href}
+                        >
+                            {link.label}
+                            {isActive && (
+                                <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />
+                            )}
+                        </a>
+                    );
+                })
+            }
+        </nav>
+
+        {/* Right Side Buttons */}
+        <div class="flex items-center gap-3">
+            <button
+                class="p-2 text-slate-600 hover:text-primary hover:bg-primary/5 rounded-full transition-all cursor-pointer"
+                title="Create Post or Article"
+            >
+                <span class="material-symbols-outlined text-[24px]"
+                    >edit_note</span
+                >
+            </button>
+
+            <button
+                class="p-2 text-slate-600 hover:text-primary hover:bg-primary/5 rounded-full transition-all relative cursor-pointer"
+                title="Notifications"
+            >
+                <span class="material-symbols-outlined text-[24px]"
+                    >notifications</span
+                >
+                <span
+                    class="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full ring-2 ring-white"
+                ></span>
+            </button>
+
+            {/* Auth Buttons - Will be updated by client script */}
+            <div id="auth-buttons">
+                <a
+                    href="/login"
+                    class="hidden sm:inline-flex btn-primary text-sm px-5 py-2"
+                >
+                    Login / Signup
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {/* Mobile Dropdown Menu */}
+    <div
+        id="mobile-dropdown"
+        class="lg:hidden max-h-0 overflow-hidden transition-all duration-500 ease-in-out opacity-0"
+    >
+        <nav class="px-6 pb-4 pt-2 space-y-1">
+            {
+                links.map((link, index) => {
+                    const isActive =
+                        pathname === link.href ||
+                        (pathname.startsWith(link.href) && link.href !== "/");
+                    return (
+                        <a
+                            class={`dropdown-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-sm font-semibold opacity-0 translate-y-2 ${isActive ? "bg-primary/10 text-primary" : "text-slate-600 hover:text-primary hover:bg-primary/5"}`}
+                            href={link.href}
+                            data-index={index}
+                        >
+                            <span class="material-symbols-outlined text-[20px]">
+                                {isActive ? "check_circle" : "circle"}
+                            </span>
+                            {link.label}
+                        </a>
+                    );
+                })
+            }
+        </nav>
+        <div class="px-6 pb-4 pt-2 border-t border-border mt-2 space-y-2">
+            <div id="mobile-auth-buttons">
+                <a
+                    href="/login"
+                    class="dropdown-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-sm font-semibold opacity-0 translate-y-2 text-slate-600 hover:text-primary hover:bg-primary/5"
+                    data-index={links.length}
+                >
+                    <span class="material-symbols-outlined text-[20px]"
+                        >login</span
+                    >
+                    Sign In
+                </a>
+                <a
+                    href="/register"
+                    class="dropdown-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-sm font-semibold opacity-0 translate-y-2 text-primary bg-primary/10"
+                    data-index={links.length + 1}
+                >
+                    <span class="material-symbols-outlined text-[20px]"
+                        >person_add</span
+                    >
+                    Sign Up
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<script>
+    import { onAuthStateChanged, logout } from "../utils/firebase/auth.ts";
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const dropdown = document.getElementById("mobile-dropdown");
+    const menuIcon = document.getElementById("menu-icon");
+    const authButtons = document.getElementById("auth-buttons");
+    const mobileAuthButtons = document.getElementById("mobile-auth-buttons");
+    let isOpen = false;
+
+    function toggleDropdown() {
+        isOpen = !isOpen;
+
+        if (isOpen) {
+            dropdown.style.maxHeight = dropdown.scrollHeight + "px";
+            dropdown.classList.remove("opacity-0");
+            dropdown.classList.add("opacity-100");
+            menuIcon.textContent = "close";
+
+            const items = dropdown.querySelectorAll(".dropdown-item");
+            items.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.remove("opacity-0", "translate-y-2");
+                    item.classList.add("opacity-100", "translate-y-0");
+                }, index * 60);
+            });
+        } else {
+            dropdown.style.maxHeight = "0";
+            dropdown.classList.remove("opacity-100");
+            dropdown.classList.add("opacity-0");
+            menuIcon.textContent = "menu";
+
+            const items = dropdown.querySelectorAll(".dropdown-item");
+            items.forEach((item) => {
+                item.classList.add("opacity-0", "translate-y-2");
+                item.classList.remove("opacity-100", "translate-y-0");
+            });
+        }
+    }
+
+    if (menuToggle) {
+        menuToggle.addEventListener("click", toggleDropdown);
+    }
+
+    // Auth State Listener
+    onAuthStateChanged((user) => {
+        if (user) {
+            // User is logged in - show profile
+            const displayName = user.displayName || "User";
+            const photoURL = user.photoURL;
+
+            // Desktop
+            authButtons.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <button id="profile-btn" class="flex items-center gap-2 p-2 rounded-full hover:bg-primary/5 transition-all cursor-pointer">
+                        ${photoURL ? `<img src="${photoURL}" alt="${displayName}" class="w-8 h-8 rounded-full object-cover" />` : `<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[18px]">person</span></div>`}
+                        <span class="hidden md:inline text-sm font-medium text-slate-600">${displayName}</span>
+                    </button>
+                </div>
+            `;
+
+            // Mobile
+            mobileAuthButtons.innerHTML = `
+                <div class="flex items-center gap-3 px-4 py-3">
+                    ${photoURL ? `<img src="${photoURL}" alt="${displayName}" class="w-8 h-8 rounded-full object-cover" />` : `<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[18px]">person</span></div>`}
+                    <span class="text-sm font-medium text-slate-600">${displayName}</span>
+                </div>
+                <button id="mobile-logout-btn" class="dropdown-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-sm font-semibold opacity-0 translate-y-2 text-red-600 hover:bg-red-50" data-index="${links.length + 1}">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                    Logout
+                </button>
+            `;
+
+            // Logout handler for mobile
+            document
+                .getElementById("mobile-logout-btn")
+                ?.addEventListener("click", async () => {
+                    await logout();
+                    window.location.reload();
+                });
+
+            // Profile click handler
+            document
+                .getElementById("profile-btn")
+                ?.addEventListener("click", () => {
+                    window.location.href = "/dashboard";
+                });
+        } else {
+            // User is logged out - show login/signup
+            authButtons.innerHTML = `
+                <a href="/login" class="hidden sm:inline-flex btn-primary text-sm px-5 py-2">
+                    Login / Signup
+                </a>
+            `;
+
+            mobileAuthButtons.innerHTML = `
+                <a href="/login" class="dropdown-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-sm font-semibold opacity-0 translate-y-2 text-slate-600 hover:text-primary hover:bg-primary/5" data-index="${links.length}">
+                    <span class="material-symbols-outlined text-[20px]">login</span>
+                    Sign In
+                </a>
+                <a href="/register" class="dropdown-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-sm font-semibold opacity-0 translate-y-2 text-primary bg-primary/10" data-index="${links.length + 1}">
+                    <span class="material-symbols-outlined text-[20px]">person_add</span>
+                    Sign Up
+                </a>
+            `;
+        }
+    });
+</script>
